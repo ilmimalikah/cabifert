@@ -58,6 +58,18 @@ def baca_dataset(nama_file="dataset.xlsx"):
             continue
 
         awal, akhir = baca_batas_hst(data.get("hst_min"), data.get("hst_max"))
+        id_fase = int(data["id"])
+
+        ekstensi_foto = {
+            1: "jpeg",
+            2: "jpeg",
+            3: "jpeg",
+            4: "png",
+            5: "jpeg",
+            6: "jpeg",
+            7: "jpeg",
+        }
+
         fase = {
             "id": int(data["id"]),
             "nama": teks_bersih(data.get("nama_fase")),
@@ -65,9 +77,18 @@ def baca_dataset(nama_file="dataset.xlsx"):
             "hst_min": awal,
             "hst_max": akhir,
             "ciri": teks_bersih(data.get("ciri_visual")),
+            "deskripsi": teks_bersih(data.get("deskripsi")),
             "dosis": ubah_angka(data.get("dosis_gram")),
+            "foto": os.path.join(
+                folder,
+                teks_bersih(data.get("foto"))
+            ),
         }
         daftar.append(fase)
+
+        print("Nama fase:", fase["nama"])
+        print("Alamat foto:", fase["foto"])
+        print("Foto ditemukan:", os.path.exists(fase["foto"]))
     return daftar
 
 

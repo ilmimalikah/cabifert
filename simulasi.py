@@ -1,4 +1,5 @@
 import cairo
+import textwrap
 from pengaturan import LEBAR, TINGGI, TANAMAN_X, TANAMAN_Y
 from pengaturan import KOTAK_HST, KOTAK_GRAM, TOMBOL_MULAI
 from pengaturan import HST_MAKS, GRAM_MAKS, TOLERANSI, JEDA_EFEK, JEDA_TEKS
@@ -28,8 +29,10 @@ def di_dalam(x, y, kotak):
 def tentukan_status(gram, dosis):
     if dosis is None:
         return "tidak_ada"
+
     batas_bawah = dosis * (1 - TOLERANSI)
     batas_atas = dosis * (1 + TOLERANSI)
+
     if gram < batas_bawah:
         return "kurang"
     elif gram > batas_atas:
@@ -69,6 +72,7 @@ class Simulasi:
             self.mulai()
         else:
             self.aktif = ""
+
         self.kotor = True
 
     def tombol(self, keysym, karakter):
@@ -86,6 +90,7 @@ class Simulasi:
                 self.teks_gram = self.teks_gram[:-1]
         elif len(karakter) == 1 and karakter in "0123456789.,":
             self.ketik(karakter)
+
         self.kotor = True
 
     #menambahkan satu karakter ke kotak yang sedang dipilih
@@ -118,6 +123,7 @@ class Simulasi:
         except ValueError:
             self.pesan_error = "Isi dosis pupuk dulu"
             return
+
         if gram > GRAM_MAKS:
             self.pesan_error = "Dosis maksimal " + str(GRAM_MAKS) + " gram"
             return
@@ -183,6 +189,7 @@ class Simulasi:
         self.kotor = False
         return surface
 
+    
     #panel input di kiri atas
     def gambar_panel(self, ctx):
         r, g, b = hex_ke_rgb(PANEL)
@@ -191,56 +198,114 @@ class Simulasi:
         ctx.fill()
 
         gambar_teks(ctx, 25, 40, "INPUT", 18, True)
-        gambar_kotak_input(ctx, KOTAK_HST, "Umur tanaman", self.teks_hst, self.aktif == "hst", "HST")
-        gambar_kotak_input(ctx, KOTAK_GRAM, "Dosis pupuk NPK", self.teks_gram, self.aktif == "gram", "gram")
+        gambar_kotak_input(
+            ctx, KOTAK_HST, "Umur tanaman",
+            self.teks_hst, self.aktif == "hst", "HST"
+        )
+        gambar_kotak_input(
+            ctx, KOTAK_GRAM, "Dosis pupuk NPK",
+            self.teks_gram, self.aktif == "gram", "gram"
+        )
         gambar_tombol(ctx, TOMBOL_MULAI, "Mulai Simulasi", self.berjalan)
 
         if self.pesan_error != "":
             gambar_teks(ctx, 25, 285, self.pesan_error, 13, False, WARNA_ERROR)
+
         gambar_teks(ctx, 25, 320, "Klik kotak lalu ketik angka", 12, False, ABU_TEKS)
 
     #kotak teks hasil di kanan atas
     def gambar_hasil(self, ctx):
-        ctx.rectangle(270, 15, 615, 125)
+        #kotak hasil
+        ctx.rectangle(270, 15, 615, 185)
+
         r, g, b = hex_ke_rgb(PUTIH)
         ctx.set_source_rgb(r, g, b)
         ctx.fill_preserve()
+
         r, g, b = hex_ke_rgb(GARIS)
         ctx.set_source_rgb(r, g, b)
         ctx.set_line_width(1)
         ctx.stroke()
 
         if self.fase is None:
-            gambar_teks(ctx, 285, 45, "Isi umur tanaman dan dosis pupuk,", 16)
-            gambar_teks(ctx, 285, 70, "lalu tekan Mulai Simulasi.", 16)
+            # gambar_teks(ctx, 285, 45, "Isi umur tanaman dan dosis pupuk,", 16)
+            # gambar_teks(ctx, 285, 70, "lalu tekan Mulai Simulasi.", 16)
             return
 
         waktu_teks = self.waktu_mendarat + JEDA_EFEK + JEDA_TEKS
+
         if self.waktu < waktu_teks:
             gambar_teks(ctx, 285, 45, "Memberikan pupuk...", 16, False, ABU_TEKS)
             return
 
-        #hasil lengkap
         fase = self.fase
         jumlah_butir = int(self.gram + 0.5)
-        gambar_teks(ctx, 285, 40, "Umur " + str(self.hst) + " HST  -  Fase: " + fase["nama"], 16, True)
-        gambar_teks(ctx, 285, 62, "Kode BBCH: " + fase["bbch"], 13, False, ABU_TEKS)
-        gambar_teks(ctx, 285, 84, "Dosis diberikan: " + "%g" % self.gram + " gram ("
-                    + str(jumlah_butir) + " butir)", 14)
+
+        gambar_teks(
+            ctx, 285, 40,
+            "Umur " + str(self.hst) + " HST - Fase: " + fase["nama"],
+            16, True
+        )
+
+        gambar_teks(
+            ctx, 285, 62,
+            "Kode BBCH: " + fase["bbch"],
+            13, False, ABU_TEKS
+        )
+
+        gambar_teks(
+            ctx, 285, 84,
+            "Dosis diberikan: " + "%g" % self.gram + " gram ("
+            + str(jumlah_butir) + " butir)",
+            14
+        )
 
         if fase["dosis"] is None:
-            gambar_teks(ctx, 285, 106, "Rekomendasi dosis fase ini belum ada di dataset", 14)
+            gambar_teks(
+                ctx, 285, 106,
+                "Tidak diwajibkan memberikan pupuk di phase ini",
+                14
+            )
         else:
             bawah = round(fase["dosis"] * (1 - TOLERANSI), 2)
             atas = round(fase["dosis"] * (1 + TOLERANSI), 2)
-            gambar_teks(ctx, 285, 106, "Rekomendasi: " + "%g" % fase["dosis"] + " gram (dianggap sesuai: "
-                        + "%g" % bawah + " sampai " + "%g" % atas + " gram)", 14)
+
+            gambar_teks(
+                ctx, 285, 106,
+                "Rekomendasi: " + "%g" % fase["dosis"]
+                + " gram (dianggap sesuai: "
+                + "%g" % bawah + " sampai "
+                + "%g" % atas + " gram)",
+                14
+            )
 
         if self.status == "sesuai":
-            gambar_teks(ctx, 285, 130, "Dosis sesuai rekomendasi", 16, True, WARNA_SESUAI)
+            gambar_teks(
+                ctx, 285, 130,
+                "Dosis sesuai rekomendasi",
+                16, True, WARNA_SESUAI
+            )
         elif self.status == "kurang":
-            gambar_teks(ctx, 285, 130, "Kekurangan pupuk", 16, True, WARNA_KURANG)
+            gambar_teks(
+                ctx, 285, 130,
+                "Kekurangan pupuk",
+                16, True, WARNA_KURANG
+            )
         elif self.status == "berlebih":
-            gambar_teks(ctx, 285, 130, "Peringatan: kelebihan pupuk", 16, True, WARNA_BERLEBIH)
-        else:
-            gambar_teks(ctx, 285, 130, "Status dosis tidak dapat dinilai", 16, True, WARNA_TIDAK_ADA)
+            gambar_teks(
+                ctx, 285, 130,
+                "Peringatan: kelebihan pupuk",
+                16, True, WARNA_BERLEBIH
+            )
+
+        #menampilkan deskripsi fase dari dataset
+        gambar_teks(ctx, 285, 155, "Deskripsi fase:", 14, True)
+
+        deskripsi = fase.get("deskripsi", "")
+        baris_deskripsi = textwrap.wrap(deskripsi, width=92)
+
+        for i, baris in enumerate(baris_deskripsi):
+            gambar_teks(
+                ctx, 285, 172 + (i * 20),
+                baris, 13
+            )

@@ -22,13 +22,10 @@ from tombol import gambar_tombol
 from teks import gambar_teks
 
 
-#mengecek apakah titik (x, y) berada di dalam sebuah kotak (x, y, lebar, tinggi)
 def di_dalam(x, y, kotak):
     kx, ky, lebar, tinggi = kotak
     return kx <= x <= kx + lebar and ky <= y <= ky + tinggi
 
-
-#membandingkan dosis yang diberikan dengan rekomendasi dari dataset
 def tentukan_status(gram, dosis):
     if dosis is None:
         return "tidak_ada"
@@ -48,14 +45,13 @@ class Simulasi:
     def __init__(self):
         self.daftar_fase = baca_dataset()
 
-        #isi kotak input
         self.teks_hst = ""
         self.teks_gram = ""
         self.aktif = "hst" #kotak yang sedang dipilih: "hst", "gram", atau ""
         self.pesan_error = ""
 
         #data simulasi yang sedang berjalan
-        self.fase = None #fase hasil pencarian di dataset
+        self.fase = None 
         self.hst = 0
         self.gram = 0.0
         self.status = ""
@@ -64,7 +60,7 @@ class Simulasi:
         self.waktu_mendarat = 0.0
         self.berjalan = False
 
-        self.kotor = True #True = gambar perlu dibuat ulang
+        self.kotor = True 
 
     def klik(self, x, y):
         if di_dalam(x, y, KOTAK_HST):
@@ -96,15 +92,12 @@ class Simulasi:
 
         self.kotor = True
 
-    #menambahkan satu karakter ke kotak yang sedang dipilih
     def ketik(self, karakter):
         if self.aktif == "hst":
-            #umur hanya angka bulat, paling banyak 3 digit
             if karakter in ".," or len(self.teks_hst) >= 3:
                 return
             self.teks_hst = self.teks_hst + karakter
         elif self.aktif == "gram":
-            #dosis boleh punya satu koma atau titik desimal
             if len(self.teks_gram) >= 6:
                 return
             if karakter in ".," and ("." in self.teks_gram or "," in self.teks_gram):
@@ -176,7 +169,6 @@ class Simulasi:
         
 
         if self.fase is not None:
-            #tanaman berubah setelah butiran mendarat + jeda
             kondisi = "normal"
             if self.waktu >= self.waktu_mendarat + JEDA_EFEK:
                 if self.status == "kurang" or self.status == "berlebih":
@@ -184,7 +176,7 @@ class Simulasi:
 
             gambar_gundukan(ctx, TANAMAN_X, TANAMAN_Y)
             ctx.save()
-            ctx.translate(TANAMAN_X, TANAMAN_Y) #pindah ke pangkal batang
+            ctx.translate(TANAMAN_X, TANAMAN_Y)
             gambar_tanaman(ctx, self.fase["id"], kondisi)
             ctx.restore()
 
@@ -197,7 +189,6 @@ class Simulasi:
         return surface
 
     
-    #panel input di kiri atas
     def gambar_panel(self, ctx):
         r, g, b = hex_ke_rgb(PANEL)
         ctx.set_source_rgb(r, g, b)
@@ -220,9 +211,7 @@ class Simulasi:
 
         gambar_teks(ctx, 25, 320, "Klik kotak lalu ketik angka", 12, False, ABU_TEKS)
 
-    #kotak teks hasil di kanan atas
     def gambar_hasil(self, ctx):
-        #kotak hasil
         ctx.rectangle(270, 15, 615, 185)
 
         r, g, b = hex_ke_rgb(PUTIH)
@@ -235,8 +224,6 @@ class Simulasi:
         ctx.stroke()
 
         if self.fase is None:
-            # gambar_teks(ctx, 285, 45, "Isi umur tanaman dan dosis pupuk,", 16)
-            # gambar_teks(ctx, 285, 70, "lalu tekan Mulai Simulasi.", 16)
             return
 
         waktu_teks = self.waktu_mendarat + JEDA_EFEK + JEDA_TEKS
@@ -305,7 +292,7 @@ class Simulasi:
                 16, True, WARNA_BERLEBIH
             )
 
-        #menampilkan deskripsi fase dari dataset
+
         gambar_teks(ctx, 285, 155, "Deskripsi fase:", 14, True)
 
         deskripsi = fase.get("deskripsi", "")

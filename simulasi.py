@@ -8,6 +8,7 @@ from pengaturan import WARNA_SESUAI, WARNA_KURANG, WARNA_BERLEBIH, WARNA_TIDAK_A
 from pengaturan import hex_ke_rgb
 from dataset import baca_dataset, cari_fase
 from latar import gambar_langit
+from latar import gambar_matahari
 from latar import gambar_semua_awan
 from latar import gambar_tanah
 from latar import gambar_gundukan
@@ -169,8 +170,10 @@ class Simulasi:
 
         gambar_langit(ctx)
         gambar_semua_awan(ctx)
+        gambar_matahari(ctx)
         gambar_tanah(ctx)
         gambar_dekorasi_tanah(ctx, TANAMAN_X)
+        
 
         if self.fase is not None:
             #tanaman berubah setelah butiran mendarat + jeda

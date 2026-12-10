@@ -32,10 +32,24 @@ def gambar_awan(ctx, x, y, ukuran=1.0):
     ctx.fill()
     ctx.restore()
 
+def gambar_matahari(ctx):
+    ctx.save()
 
-# =================================
-# FUNGSI MENGATUR POSISI AWAN
-# =================================
+    ctx.set_source_rgb(1.0, 0.85, 0.1)
+
+    for sudut in range(0, 360, 45):
+        ctx.save()
+        ctx.translate(700, 250)
+        ctx.rotate(math.radians(sudut))
+        ctx.rectangle(-2, -40, 4, 10)
+        ctx.fill()
+        ctx.restore()
+
+    ctx.set_source_rgb(1.0, 0.75, 0.0)
+    ctx.arc(700, 250, 20, 0, 2 * math.pi)
+    ctx.fill()
+
+    ctx.restore()
 
 def gambar_semua_awan(ctx):
     gambar_awan(ctx, 290, 220, 1.0)
